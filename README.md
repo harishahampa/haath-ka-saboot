@@ -1,82 +1,110 @@
-# Appliqué Cutwork Patterns
+# Haath Ka Saboot — Proof of Hand
 
-An open-source library and tool documenting traditional Barmer appliqué cutwork (jaali) patterns from Rajasthan, with a small Python generator that produces printable SVG jaali layouts for artisans and designers.
+**Verifying real handmade work from Barmer, Rajasthan — so the hands that made a piece are never invisible.**
 
-In Barmer appliqué, a top layer of cloth is cut into delicate openwork — flowers, petals, and lattices — then stitched onto a contrasting ground fabric. This project records the structure and geometry of those motifs so they can be studied, shared, and reused as cutting templates.
+*Haath ka saboot* means "proof of the hand." Every handmade piece gets a digital proof card naming its maker, its craft, the days it took, a fair-wage note, and where its design comes from — with a QR code buyers can scan to see the story behind what they are holding.
+
+## Why this exists
+
+Machine-made goods are sold as "handmade" every day. A printed imitation of Barmer appliqué, an Ajrakh-style pattern from a factory, a "hand-stitched" bedcover no hand ever touched — buyers cannot tell the difference, so they stop trusting the word *handmade* and stop paying what real handwork costs.
+
+Meanwhile the artisans stay invisible. The woman in Barmer who spent six days cutting and stitching a jaali appliqué suit is not named on the label. Her wage is not stated. Her design's origin is not credited. The middleman's brand is on the tag; her hand is not.
+
+Haath Ka Saboot exists to fix both sides of that: proof for the buyer, credit and a fair wage on record for the maker.
+
+## How it works
+
+1. **Record the piece.** When a handmade piece is finished, its details are recorded: product, craft, maker, village, days taken, wage paid (INR), and design origin.
+2. **Generate a proof card.** `proof_card.py` turns that record into a simple HTML proof page and a compact JSON payload for a QR code.
+3. **Attach the QR code.** The QR code goes on the piece's tag or packaging, linking the physical object to its proof card.
+4. **Buyers scan and verify.** Scanning shows who made the piece, how long it took, what the maker was paid, and where the design comes from — before the buyer decides what it is worth.
 
 ## Features
 
-- **Pattern catalogue structure** — a consistent way to document each motif: name, origin, geometry, repeat size, and notes for cutting and stitching.
-- **Motif geometry notes** — how the classic forms are built:
-  - *Petal* — a pointed oval, drawn with two symmetric curves meeting at the tip; the basic unit of most floral jaali.
-  - *Floral jaali* — petals arranged radially around a centre (commonly four or eight) to form a flower, repeated in a grid.
-  - *Diamond lattice* — diagonal bands crossing at regular intervals, leaving diamond-shaped openings between motifs.
-- **SVG pattern generator** — `pattern_generator.py` generates petal/flower jaali grid layouts as SVG that can be printed at any size and used as cutting templates.
-- **No dependencies** — the generator uses only the Python standard library.
+- **Digital proof cards** — a clean, printable HTML page for every handmade piece: maker, craft, village, days taken, fair-wage note, and design origin.
+- **QR payloads** — a compact JSON string per piece, ready to encode into a QR code for tags and packaging.
+- **Fair wage on record** — the maker's wage in INR is part of the record, not a secret kept from the buyer.
+- **Design origin credit** — traditional motifs are credited to their region and community, e.g. Barmer appliqué cutwork from Rajasthan.
+- **Consent-first** — a maker's photo or voice is used only with their permission (see `docs/DATA_FORMAT.md`).
+- **Pattern tools included** — `pattern_generator.py` generates printable SVG jaali layouts for appliqué cutwork, kept from this project's earlier work.
+- **No dependencies** — everything runs on the Python standard library.
 
-## Installation
+## Quick start
 
 Clone the repository:
 
 ```bash
-git clone https://github.com/harishahampa/applique-cutwork-patterns.git
-cd applique-cutwork-patterns
+git clone https://github.com/harishahampa/haath-ka-saboot.git
+cd haath-ka-saboot
 ```
 
-Requires Python 3.8 or newer. No extra packages are needed.
-
-## Usage
-
-Generate the demo pattern (a 4 × 6 petal jaali grid written to `jaali.svg`):
+Generate a sample proof card (writes `proof.html`):
 
 ```bash
-python pattern_generator.py
+python proof_card.py
 ```
 
-Open `jaali.svg` in a browser, print it at the size you need, pin it to your top fabric, and cut along the outlines.
+Open `proof.html` in a browser to see the proof page, and check the terminal for the QR payload JSON printed alongside it.
 
-Or generate your own layout in Python:
+Use it in your own code:
 
 ```python
-from pattern_generator import generate_jaali_svg, save_jaali_svg
+from proof_card import Piece, make_proof_html, make_qr_payload
 
-# A grid of 4 rows and 6 columns; each petal is 24 wide and 36 long.
-svg = generate_jaali_svg(rows=4, cols=6, petal_w=24, petal_h=36)
+piece = Piece(
+    id="HKS-0001",
+    product="Appliqué cutwork suit",
+    craft="Barmer appliqué cutwork (jaali)",
+    maker="Sample Maker (sample)",
+    village="Barmer, Rajasthan",
+    days=6,
+    wage_inr=4500,
+    design_origin="Traditional Barmer jaali motif, Rajasthan",
+)
 
-# Or write it straight to a file:
-save_jaali_svg("my-jaali.svg", rows=8, cols=8, petal_w=18, petal_h=28, gap=8)
+html = make_proof_html(piece)   # proof page for the buyer
+payload = make_qr_payload(piece)  # JSON string to encode as a QR code
 ```
 
-## Pattern format
+Sample records for three pieces live in `data/sample_pieces.json`.
 
-Each catalogued pattern is documented with the same fields, so motifs can be compared and regenerated:
+## Data format
 
-| Field | Description |
+Each piece is one record with these fields:
+
+| Field | Meaning |
 | --- | --- |
-| Name | Traditional or descriptive name of the motif |
-| Origin | Region or community, e.g. Barmer, Rajasthan |
-| Motif type | Petal, floral jaali, diamond lattice, border, etc. |
-| Geometry | How the motif is constructed (petal count, angles, proportions) |
-| Repeat | Grid spacing and how the motif tiles |
-| Cutting notes | Minimum bridge widths, fold lines, and stitching guidance |
+| `id` | Unique piece ID, e.g. `HKS-0001` |
+| `product` | What the piece is, e.g. "Appliqué cutwork suit" |
+| `craft` | The craft technique, e.g. "Ajrakh block printing" |
+| `maker` | The artisan's name (sample data is marked as sample) |
+| `village` | Where the maker works |
+| `days` | Days the piece took to make |
+| `wage_inr` | Wage paid to the maker, in Indian rupees |
+| `design_origin` | Where the design or motif comes from |
 
-Generated patterns are plain SVG: one `<path>` per petal outline and a `<circle>` for each flower centre, with black 1-unit strokes on a white ground — easy to print, trace, or send to a cutting machine.
+Full details, including the consent rule for maker photos and voice notes, are in [`docs/DATA_FORMAT.md`](docs/DATA_FORMAT.md).
 
 ## Roadmap
 
-- [ ] Catalogue entries with photographs and geometry notes for classic Barmer motifs
-- [ ] Diamond lattice and border pattern generators
-- [ ] Eight-petal and offset (half-drop) floral repeats
-- [ ] Export at exact physical sizes (mm/cm) for printing templates
-- [ ] A small web preview for trying pattern sizes interactively
+- [ ] Generate actual QR code images from the payload
+- [ ] Hindi proof cards alongside English
+- [ ] Maker consent form template (photo, voice, name) in Hindi and English
+- [ ] A simple registry so a scanned QR code resolves to a hosted proof page
+- [ ] Verification steps a buyer or auditor can repeat (piece ID, maker confirmation)
+- [ ] Printable tag layouts with the QR code and maker name
 
 ## Contributing
 
-Contributions are welcome — especially documented motifs, geometry notes, and corrections from artisans and textile researchers.
+Contributions are welcome — especially from artisans, craft organisations, designers, and anyone who has watched machine-made goods pass as handmade.
 
 1. Fork this repository.
 2. Create a branch for your change.
-3. Document new patterns using the pattern format above, and test generator changes with `python pattern_generator.py`.
-4. Open a pull request describing the motif or change and its source.
+3. Test with `python proof_card.py` and `python pattern_generator.py`.
+4. Open a pull request describing the change.
 
-Please credit the artisan, family, or community a traditional motif comes from wherever that is known.
+If you add sample data, mark sample makers clearly as sample — never invent a real artisan's name, wage, or story.
+
+## License note
+
+This project is shared in the spirit of open source for artisans and buyers. A formal license file will be added; until then, please credit Haath Ka Saboot and, more importantly, credit the makers whose work any proof card describes. Traditional designs belong to the communities that created them.
