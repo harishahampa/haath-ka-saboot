@@ -1,0 +1,35 @@
+[
+  {
+    "id": "HKS-0001",
+    "product": "Appliqué cutwork suit",
+    "craft": "Barmer appliqué cutwork (jaali)",
+    "maker": "Sample Maker One (sample)",
+    "village": "Barmer, Rajasthan",
+    "days": 6,
+    "wage_inr": 4500,
+    "design_origin": "Traditional Barmer jaali floral motif, Rajasthan",
+    "sample": true
+  },
+  {
+    "id": "HKS-0002",
+    "product": "Ajrakh dupatta",
+    "craft": "Ajrakh block printing with natural dyes",
+    "maker": "Sample Maker Two (sample)",
+    "village": "Barmer, Rajasthan",
+    "days": 4,
+    "wage_inr": 3200,
+    "design_origin": "Traditional Ajrakh geometric motif, Kutch-Barmer region",
+    "sample": true
+  },
+  {
+    "id": "HKS-0003",
+    "product": "Kantha bedcover",
+    "craft": "Kantha running-stitch embroidery",
+    "maker": "Sample Maker Three (sample)",
+    "village": "Barmer, Rajasthan",
+    "days": 12,
+    "wage_inr": 8000,
+    "design_origin": "Traditional Kantha floral motif",
+    "sample": true
+  }
+]
